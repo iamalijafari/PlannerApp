@@ -34,7 +34,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="app-shell">
       <aside className="app-sidebar">
-        <Link className="brand-lockup" href="/dashboard">
+        <Link className="brand-lockup" href="/">
           <span className="brand-orbit" aria-hidden="true">
             <span />
           </span>
@@ -71,7 +71,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="app-stage">
         <header className="mobile-header">
-          <Link className="mobile-brand" href="/dashboard">
+          <Link className="mobile-brand" href="/" aria-label="Planner">
             <span className="brand-orbit" aria-hidden="true">
               <span />
             </span>

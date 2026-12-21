@@ -1,7 +1,14 @@
 "use client";
 
-import { CSSProperties, useCallback, useEffect, useMemo, useState } from "react";
+import {
+  CSSProperties,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import Modal from "@/components/Modal";
 import { useLanguage } from "@/context/language-context";
 import { useTranslation } from "@/context/translation-context";
@@ -113,8 +120,25 @@ export default function Dashboard() {
   const [report, setReport] = useState<GoalsProgressReportModel>(emptyReport);
   const [isLoading, setIsLoading] = useState(true);
   const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<GoalFilter>("all");
+  const params = useSearchParams();
+  const search = params.get("q") ?? "";
+  const requested = params.get("filter") ?? "";
+  const filter: GoalFilter = [
+    "active",
+    "completed",
+    "overdue",
+    "planned",
+  ].includes(requested)
+    ? (requested as GoalFilter)
+    : "all";
+  function remember(q: string, f: GoalFilter) {
+    const url = new URL(location.href);
+    if (q) url.searchParams.set("q", q);
+    else url.searchParams.delete("q");
+    if (f !== "all") url.searchParams.set("filter", f);
+    else url.searchParams.delete("filter");
+    history.replaceState(null, "", url);
+  }
 
   const loadReport = useCallback(async () => {
     setIsLoading(true);
@@ -217,7 +241,10 @@ export default function Dashboard() {
         </div>
       ) : (
         <>
-          <section className="summary-grid" aria-label={t(MessageKey.Dashboard)}>
+          <section
+            className="summary-grid"
+            aria-label={t(MessageKey.Dashboard)}
+          >
             {summaryItems.map((item) => (
               <article className="summary-card" key={item.type}>
                 <SummaryIcon type={item.type} />
@@ -253,7 +280,10 @@ export default function Dashboard() {
             </div>
           </section>
 
-          <section className="goals-report" aria-labelledby="goals-progress-title">
+          <section
+            className="goals-report"
+            aria-labelledby="goals-progress-title"
+          >
             <div className="report-toolbar">
               <div>
                 <p className="eyebrow">{t(MessageKey.DashboardEyebrow)}</p>
@@ -270,7 +300,7 @@ export default function Dashboard() {
                   <input
                     type="search"
                     value={search}
-                    onChange={(event) => setSearch(event.target.value)}
+                    onChange={(event) => remember(event.target.value, filter)}
                     placeholder={t(MessageKey.SearchGoals)}
                   />
                 </label>
@@ -280,7 +310,7 @@ export default function Dashboard() {
                   <select
                     value={filter}
                     onChange={(event) =>
-                      setFilter(event.target.value as GoalFilter)
+                      remember(search, event.target.value as GoalFilter)
                     }
                   >
                     {filterOptions.map((option) => (
@@ -306,6 +336,11 @@ export default function Dashboard() {
             ) : visibleGoals.length === 0 ? (
               <div className="report-empty">
                 <h3>{t(MessageKey.NoMatchingGoals)}</h3>
+                <button className="btn" onClick={() => remember("", "all")}>
+                  {language === Language.fa
+                    ? "پاک کردن فیلترها"
+                    : "Clear filters"}
+                </button>
               </div>
             ) : (
               <div className="goal-progress-grid">
