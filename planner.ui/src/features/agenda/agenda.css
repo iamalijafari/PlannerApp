@@ -264,3 +264,8 @@ body:has(.agenda) {
     max-width: 6rem;
   }
 }
+
+.app-shell:has(.agenda) .mobile-header :focus-visible {
+  outline: 3px solid #fff4ca;
+  outline-offset: 3px;
+}

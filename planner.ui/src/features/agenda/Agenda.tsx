@@ -55,7 +55,7 @@ export default function Agenda() {
     <article className="agenda">
       <header className="folio">
         <strong>{w("Weekly planner", "هفته‌نامه")}</strong>
-        <Link href="/dashboard">{w("Progress report", "گزارش پیشرفت")} ↗</Link>
+        <Link href="/dashboard">{w("Progress report", "گزارش پیشرفت")}{"\u00a0↗"}</Link>
       </header>
       {failed ? (
         <button
@@ -126,7 +126,16 @@ function Week({ goal }: { goal: string }) {
   const [form, setForm] = useState<Form>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
-  const [completed, setCompleted] = useState("");
+  const [completed, setCompleted] = useState<string[]>([]);
+  const [announcement, setAnnouncement] = useState("");
+  const actionButton = useRef<HTMLButtonElement>(null);
+  const taskHeading = useRef<HTMLHeadingElement>(null);
+  const followCompletion = useRef(false);
+  useEffect(() => {
+    if (!followCompletion.current) return;
+    followCompletion.current = false;
+    (actionButton.current ?? taskHeading.current)?.focus();
+  }, [completed]);
   const lock = useRef(false);
   const opener = useRef<HTMLElement | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -147,7 +156,7 @@ function Week({ goal }: { goal: string }) {
         if (!r.success) throw Error();
         if (active) {
           setTree(r.result);
-          setCompleted("");
+          setCompleted([]);
           setLoadError(false);
         }
       })
@@ -225,7 +234,7 @@ function Week({ goal }: { goal: string }) {
   );
   const next = rows.find(
     (d) =>
-      !d.isCompleted && d.id !== completed && d.dueDate.slice(0, 10) === today,
+      !d.isCompleted && !completed.includes(d.id) && d.dueDate.slice(0, 10) === today,
   );
   function save() {
     if (!form || !tree || !form.title.trim()) return;
@@ -298,7 +307,7 @@ function Week({ goal }: { goal: string }) {
             {week && " / " + week.title}
           </p>
           <h1>{w("Today", "امروز")}</h1>
-          <h2>
+          <h2 ref={taskHeading} tabIndex={-1}>
             {next?.title ??
               w(
                 "No open tasks today in this week.",
@@ -308,12 +317,16 @@ function Week({ goal }: { goal: string }) {
           {next && (
             <button
               className="ink-button"
-              disabled={busy}
+              ref={actionButton}
+              aria-disabled={busy}
+              aria-label={w("Mark complete: ", "ثبت تکمیل: ") + next.title}
               onClick={() =>
                 void write(async () => {
                   if (!(await dailyPlanApi.complete(next.id)).success)
                     throw Error();
-                  setCompleted(next.id);
+                  followCompletion.current = document.activeElement === actionButton.current;
+                  setCompleted(ids => [...ids, next.id]);
+                  setAnnouncement(w("Completed: ", "تکمیل شد: ") + next.title);
                 })
               }
             >
@@ -322,6 +335,7 @@ function Week({ goal }: { goal: string }) {
                 : w("Mark complete", "ثبت تکمیل")}
             </button>
           )}
+          <span className="sr-only" role="status" aria-atomic="true">{announcement}</span>
           {error && !form && <p role="alert">{failure}</p>}
         </div>
       </section>
@@ -360,7 +374,7 @@ function Week({ goal }: { goal: string }) {
                   <div>
                     <strong>{d.title}</strong>
                     <small>
-                      {d.isCompleted || d.id === completed
+                      {d.isCompleted || completed.includes(d.id)
                         ? w("Completed", "تکمیل‌شده")
                         : d.dueDate.slice(0, 10) < today
                           ? w("Overdue", "عقب‌افتاده")
