@@ -3,6 +3,7 @@ using NSubstitute;
 using Planner.Api.Controllers;
 using Planner.Api.DTOs.Responses.Utility;
 using Planner.Application.DTOs.DailyPlan;
+using Planner.Application.DTOs.Utility;
 using Planner.Application.Enumerations;
 using Planner.Application.Interfaces.Services;
 

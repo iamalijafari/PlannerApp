@@ -67,13 +67,13 @@ export default function Modal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
-      <div ref={modalRef} className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl dark:bg-zinc-900" aria-labelledby="modal-title">
+      <div ref={modalRef} className="card w-full max-w-sm p-6" aria-labelledby="modal-title">
         {title && (
           <h2 id="modal-title" className="text-lg font-bold mb-4">
             {title}
           </h2>
         )}
-        <p className="mb-4 text-sm text-zinc-700 dark:text-zinc-200">{message}</p>
+        <p className="mb-4 text-sm text-zinc-700">{message}</p>
         <div className="flex justify-end">
           <button
             ref={closeRef}
