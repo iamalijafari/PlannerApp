@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Planner.Application.Interfaces.Services;
 using Planner.Application.DTOs.DailyPlan;
 using Planner.Application.DTOs.Utility;
+using Planner.Application.Enumerations;
 using Planner.Api.Mappers.DailyPlan;
 using Planner.Api.Mappers.General;
 using Planner.Api.DTOs.Requests.DailyPlan;
@@ -52,7 +53,9 @@ public class DailyPlanController : ControllerBase
     {
         if (!ModelState.IsValid || dto is null || dto.DueDate is null)
         {
-            return BadRequest();
+            ServiceResult<bool> invalid = new();
+            invalid.SetError(MessageKey.Invalid_Input);
+            return Ok(invalid.ToResponseModel());
         }
 
         var result = await dailyPlanService.EditScheduleAsync(id, dto);
