@@ -95,3 +95,9 @@ jobs:
 
       - name: Build Docker Compose services
         run: docker compose build
+
+      - name: HTTP schedule regression
+        run: |
+          trap 'status=$?; if [ $status -ne 0 ]; then docker compose logs --no-color --tail=80 api; fi; docker compose down -v; exit $status' EXIT
+          docker compose up -d postgres api
+          python3 tests/http_schedule_regression.py

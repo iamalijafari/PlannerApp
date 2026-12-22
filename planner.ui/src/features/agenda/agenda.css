@@ -1,0 +1,271 @@
+body:has(.agenda) {
+  background: #f7f4e9;
+  color: #253c30;
+  color-scheme: light;
+}
+.app-shell:has(.agenda) {
+  display: block;
+}
+.app-shell:has(.agenda) .app-sidebar {
+  display: none;
+}
+.app-shell:has(.agenda) .mobile-header {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem max(4vw, 12px);
+  background: #203d31;
+  color: white;
+  border: 0;
+}
+.app-shell:has(.agenda) .mobile-header nav {
+  display: flex;
+  gap: 0.2rem;
+}
+.app-shell:has(.agenda) .mobile-nav-link {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: white;
+}
+.app-shell:has(.agenda) .mobile-nav-link svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.app-shell:has(.agenda) .mobile-brand {
+  color: white;
+  min-height: 44px;
+  min-width: 44px;
+}
+.app-shell:has(.agenda) .brand-orbit {
+  width: 1rem;
+  height: 1.5rem;
+  min-width: 0;
+  flex: none;
+  border: 0;
+  border-radius: 0;
+  background: #ecc46f;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 77%, 0 100%);
+  box-shadow: none;
+}
+.app-shell:has(.agenda) .brand-orbit > *,
+.app-shell:has(.agenda) .brand-orbit::before {
+  display: none;
+}
+.app-shell:has(.agenda) .language-selector select {
+  background: white;
+  color: #203d31;
+  min-height: 44px;
+}
+.app-shell:has(.agenda) .app-main {
+  max-width: 84rem;
+  margin: auto;
+  padding: clamp(1rem, 4vw, 4rem);
+}
+.agenda {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(1.2rem, 4vw, 4rem);
+  color: #263a30;
+  overflow-wrap: anywhere;
+}
+.agenda .folio {
+  grid-column: 1/-1;
+  border-bottom: 2px solid #304638;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+}
+.folio strong,
+.agenda h1,
+.agenda h2,
+.date-stamp b {
+  font-family: Georgia, "Times New Roman", serif;
+}
+.folio strong {
+  font-size: clamp(1.45rem, 3vw, 2.6rem);
+  letter-spacing: -0.035em;
+}
+.agenda a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #354e3b;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.agenda .day-spread {
+  align-self: start;
+  display: grid;
+  grid-template-columns: minmax(4rem, 22%) minmax(0, 1fr);
+  gap: 1.3rem;
+  padding-block: 1rem;
+}
+.date-stamp {
+  align-self: start;
+  text-align: center;
+  display: grid;
+  color: #813923;
+  border-block: 1px solid #93664d;
+  padding: 0.6rem 0;
+}
+.date-stamp b {
+  font-weight: 400;
+  font-size: clamp(3.2rem, 6vw, 6rem);
+  line-height: 1.05;
+}
+.date-stamp span,
+.agenda small {
+  font-size: 0.84rem;
+}
+.day-copy {
+  border-inline-start: 4px solid #9a492b;
+  padding-inline-start: 1.3rem;
+}
+.agenda h1 {
+  font-weight: 400;
+  font-size: clamp(3.25rem, 7vw, 7rem);
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  margin: 0.4rem 0 1rem;
+}
+.agenda h2 {
+  font-size: clamp(1.45rem, 2.6vw, 2.25rem);
+  font-weight: 500;
+  line-height: 1.25;
+  margin-bottom: 1rem;
+}
+.agenda :is(button, select, input) {
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  font: inherit;
+  border: 1px solid #817e6d;
+  border-radius: 4px;
+  padding: 0.4rem 0.65rem;
+  background: #fffdf5;
+  color: #263a30;
+}
+.agenda button {
+  cursor: pointer;
+}
+.agenda .ink-button {
+  background: #284a37;
+  border-color: #284a37;
+  color: white;
+  padding-inline: 1.15rem;
+}
+.agenda :focus-visible,
+.app-shell:has(.agenda) :focus-visible {
+  outline: 3px solid #af5724;
+  outline-offset: 3px;
+}
+.agenda .week-list {
+  border-top: 4px solid #304638;
+  padding-top: 1rem;
+  min-width: 0;
+}
+.week-list header,
+.month-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+.agenda label {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.agenda label,
+.agenda legend {
+  color: #334a39;
+}
+.week-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+.week-list li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  border-top: 1px solid #b5b6a5;
+  padding: 0.8rem 0;
+}
+.week-list li small {
+  display: block;
+  color: #65432e;
+}
+.month-tools {
+  border-top: 1px solid #b5b6a5;
+  padding-top: 0.8rem;
+  align-items: end;
+}
+.agenda dialog {
+  margin: auto;
+  max-width: min(calc(100vw - 2rem), 30rem);
+  width: 100%;
+  max-height: 90dvh;
+  overflow: auto;
+  border: 1px solid #686e5c;
+  padding: 1.5rem;
+  background: #fffdf5;
+  color: #263a30;
+}
+.agenda dialog::backdrop {
+  background: #172c24aa;
+}
+.agenda fieldset {
+  min-width: 0;
+  margin: 1rem 0;
+}
+.agenda fieldset > div {
+  display: flex;
+  flex-wrap: wrap;
+}
+.agenda dialog input {
+  width: 100%;
+}
+.agenda [role="alert"] {
+  color: #812e24;
+}
+@media (max-width: 760px) {
+  .agenda {
+    display: block;
+  }
+  .agenda .day-spread {
+    margin: 1rem 0;
+    gap: 0.7rem;
+  }
+  .day-copy {
+    padding-inline-start: 0.8rem;
+  }
+  .agenda .week-list {
+    margin: 1rem 0;
+  }
+  .agenda .folio strong {
+    font-size: 1.45rem;
+  }
+  .date-stamp span {
+    font-size: 0.75rem;
+  }
+  .app-shell:has(.agenda) .mobile-header select {
+    max-width: 6rem;
+  }
+}
+
+.app-shell:has(.agenda) .mobile-header :focus-visible {
+  outline: 3px solid #fff4ca;
+  outline-offset: 3px;
+}

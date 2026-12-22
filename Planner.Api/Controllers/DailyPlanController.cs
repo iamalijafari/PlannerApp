@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Planner.Application.Interfaces.Services;
 using Planner.Application.DTOs.DailyPlan;
 using Planner.Application.DTOs.Utility;
+using Planner.Application.Enumerations;
 using Planner.Api.Mappers.DailyPlan;
 using Planner.Api.Mappers.General;
 using Planner.Api.DTOs.Requests.DailyPlan;
@@ -43,6 +44,21 @@ public class DailyPlanController : ControllerBase
     public async Task<IActionResult> Create([FromBody] CreateDailyPlanRequestModel dto)
     {
         ServiceResult<DailyPlanDto> result = await dailyPlanService.CreateAsync(dto.ToDto());
+        return Ok(result.ToResponseModel());
+    }
+
+    /// <summary>Changes only the title and due date of an existing daily plan.</summary>
+    [HttpPatch("{id}/schedule")]
+    public async Task<IActionResult> EditSchedule(Guid id, [FromBody] EditDailyPlanScheduleDto dto)
+    {
+        if (!ModelState.IsValid || dto is null || dto.DueDate is null)
+        {
+            ServiceResult<bool> invalid = new();
+            invalid.SetError(MessageKey.Invalid_Input);
+            return Ok(invalid.ToResponseModel());
+        }
+
+        var result = await dailyPlanService.EditScheduleAsync(id, dto);
         return Ok(result.ToResponseModel());
     }
 

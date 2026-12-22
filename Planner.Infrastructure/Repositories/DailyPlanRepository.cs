@@ -31,6 +31,20 @@ public class DailyPlanRepository : IDailyPlanRepository
         await context.DailyPlans.AddAsync(dailyPlan);
     }
 
+    public async Task<bool> EditScheduleAsync(Guid id, string title, DateTime dueDate)
+    {
+        var utc = Planner.Domain.Utilities.UtcDateTime.Normalize(dueDate);
+        return await context.DailyPlans.Where(day => day.Id == id)
+            .ExecuteUpdateAsync(update => update.SetProperty(day => day.Title, title)
+                .SetProperty(day => day.DueDate, utc)) == 1;
+    }
+
+    public async Task<bool> MarkCompletedAsync(Guid id)
+    {
+        return await context.DailyPlans.Where(day => day.Id == id)
+            .ExecuteUpdateAsync(update => update.SetProperty(day => day.IsCompleted, true)) == 1;
+    }
+
     public Task UpdateAsync(Domain.Entities.DailyPlan dailyPlan)
     {
         context.DailyPlans.Update(dailyPlan);

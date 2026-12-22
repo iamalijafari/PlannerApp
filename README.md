@@ -13,11 +13,13 @@
 
 [**Live Demo**](https://plannerapp-web.onrender.com/) · [Deployment Guide](docs/DEPLOYMENT.md)
 
-<img src="assets/readme-hero.png" alt="PlannerApp goal hierarchy product illustration" width="100%" />
+<img src="assets/readme-hero.png" alt="Weekly planner showing today’s first open task alongside its parent week" width="100%" />
 
 </div>
 
 PlannerApp is an open-source, bilingual planning platform built to demonstrate production-minded full-stack engineering. A top-level goal becomes an ordered hierarchy of yearly, monthly, weekly, and daily plans, while English/Persian localization and Gregorian/Jalali date handling keep the experience accessible in both left-to-right and right-to-left layouts.
+
+[Persian mobile view](assets/agenda-mobile-fa.png) · [Run the local review with synthetic plans](tools/agenda-review/README.md)
 
 ## Why this project stands out
 
@@ -40,7 +42,8 @@ What began as a solution to my own workflow evolved into a full-stack project fo
 
 ## Features
 
-- Open a visual dashboard with total, active, completed, and overdue goal summaries.
+- Open the weekly planner at `/` to complete today’s next task or add a day to the selected week. The goal and week are remembered on this browser.
+- Open `/dashboard` for total, active, completed, and overdue goal summaries.
 - Track goal and overall progress from completed leaf plans without double-counting parent plans.
 - Search and filter the complete goal report, then jump directly to editing or plan management.
 - Create, edit, complete, and delete goals.
@@ -237,7 +240,7 @@ PlannerApp/
 ## Portfolio assets
 
 - [`assets/github-social-preview.png`](assets/github-social-preview.png) — 1280 × 640
-- [`assets/readme-hero.png`](assets/readme-hero.png) — 1600 × 900
+- [`assets/readme-hero.png`](assets/readme-hero.png) — 1440 × 900
 - [`assets/linkedin-post.png`](assets/linkedin-post.png) — 1200 × 627
 
 GitHub social previews are configured in the repository's **Settings → General → Social preview** panel using the prepared social-preview image.

@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import Agenda from "@/features/agenda/Agenda";
 
 export default function Home() {
-  redirect("/dashboard");
+  return <Agenda />;
 }
