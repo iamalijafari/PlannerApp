@@ -63,7 +63,7 @@ with sync_playwright() as p:
     add_day=page.get_by_role("button",name="Add daily plan")
     add_day.press("Enter")
     page.locator("dialog input").fill("Tide table")
-    page.route("**/api/dailyplan",lambda r:r.fulfill(status=503),times=1)
+    page.route("**/api/dailyplan",lambda r:r.fulfill(json={"success":False,"messageKey":38}),times=1)
     save.press("Enter")
     expect(page.locator("dialog input")).to_have_value("Tide table")
     expect(page.locator(".agenda [role=alert]")).to_be_visible()
@@ -74,7 +74,8 @@ with sync_playwright() as p:
     save.press("Enter")
     expect(page.locator(".agenda [role=alert]")).to_be_visible()
     posts=requests.count(("POST","http://127.0.0.1:5010/api/dailyplan"))
-    save.press("Enter")
+    expect(save).to_be_disabled()
+    page.get_by_role("button", name="Review plans").click()
     expect(add_day).to_be_focused()
     assert requests.count(("POST","http://127.0.0.1:5010/api/dailyplan"))==posts
     edit=page.locator(".week-list li button")

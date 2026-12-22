@@ -35,7 +35,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Access-Control-Allow-Origin","http://127.0.0.1:3000")
         self.send_header("Access-Control-Allow-Headers","Content-Type")
-        self.send_header("Access-Control-Allow-Methods","GET,POST,PUT,OPTIONS")
+        self.send_header("Access-Control-Allow-Methods","GET,POST,PUT,PATCH,OPTIONS")
         self.send_header("Content-Type","text/plain;charset=utf-8" if plain else "application/json")
         self.end_headers()
         data=value if plain else json.dumps(dict(success=status==200,result=value,messageKey=0))
@@ -74,6 +74,11 @@ class Handler(BaseHTTPRequestHandler):
                 item["dailyPlans"]=[]
             parent["weeklyPlans" if weekly else "dailyPlans"].append(item)
             return self.reply(item)
+        if self.command=="PATCH" and kind=="dailyplan" and parts[2]=="schedule":
+            assert set(body)=={"title","dueDate"}
+            item=next(d for w in weeks for d in w["dailyPlans"] if d["id"]==parts[1])
+            item.update(body)
+            return self.reply(True)
         if self.command=="PUT" and kind=="dailyplan":
             item=next(d for w in weeks for d in w["dailyPlans"] if d["id"]==parts[1])
             if len(parts)==3:
@@ -83,7 +88,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(True)
         self.reply(None,404)
 
-    do_GET=do_POST=do_PUT=serve
+    do_GET=do_POST=do_PUT=do_PATCH=serve
 
 
 if __name__=="__main__":

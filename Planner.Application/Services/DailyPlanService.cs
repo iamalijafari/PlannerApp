@@ -98,6 +98,26 @@ public class DailyPlanService : IDailyPlanService
         return result;
     }
 
+    public async Task<ServiceResult<bool>> EditScheduleAsync(Guid id, EditDailyPlanScheduleDto dto)
+    {
+        ServiceResult<bool> result = new();
+        try
+        {
+            if (id == Guid.Empty || string.IsNullOrWhiteSpace(dto?.Title) || dto.Title.Length > 200)
+                result.SetError(MessageKey.Invalid_Input);
+            else if (await dailyPlanRepository.EditScheduleAsync(id, dto.Title, dto.DueDate))
+                result.SetResult(true);
+            else
+                result.SetError(MessageKey.DailyPlan_NotFound);
+        }
+        catch (Exception ex)
+        {
+            result.SetError(MessageKey.Operation_Failed);
+            logger.LogError(ex, "Failed to edit daily plan schedule");
+        }
+        return result;
+    }
+
     public async Task<ServiceResult<bool>> UpdateAsync(UpdateDailyPlanDto dto)
     {
         ServiceResult<bool> result = new();
@@ -170,17 +190,10 @@ public class DailyPlanService : IDailyPlanService
                 return result;
             }
 
-            DailyPlan dailyPlan = await dailyPlanRepository.GetByIdAsync(id);
-            if (dailyPlan == null)
-            {
+            if (await dailyPlanRepository.MarkCompletedAsync(id))
+                result.SetResult(true);
+            else
                 result.SetError(MessageKey.DailyPlan_NotFound);
-                return result;
-            }
-
-            dailyPlan.Update(dailyPlan.Title, dailyPlan.Description, dailyPlan.DueDate, true);
-            await dailyPlanRepository.UpdateAsync(dailyPlan);
-            await dailyPlanRepository.SaveChangesAsync();
-            result.SetResult(true);
         }
         catch (Exception ex)
         {

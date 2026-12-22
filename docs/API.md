@@ -203,3 +203,7 @@ Request:
 ```
 
 The response is the translated string. Swagger exposes the current enum names and values.
+
+The agenda edits a daily plan with `PATCH /api/dailyplan/{id}/schedule` and a body containing only `title` and `dueDate`. This operation and the daily completion endpoint update disjoint PostgreSQL columns. Existing full-replacement PUT clients retain their previous behavior. Competing edits to the same schedule fields remain last-write-wins.
+
+Weekly and daily creates use server-generated IDs. The agenda permits direct retry after explicit input rejection. After an ambiguous response it preserves the draft for inspection, blocks resubmission, and offers to refresh the plan list. The user can inspect that list and start a new entry deliberately; matching titles and dates do not identify a particular submission.

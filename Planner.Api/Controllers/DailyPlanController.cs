@@ -46,6 +46,14 @@ public class DailyPlanController : ControllerBase
         return Ok(result.ToResponseModel());
     }
 
+    /// <summary>Changes only the title and due date of an existing daily plan.</summary>
+    [HttpPatch("{id}/schedule")]
+    public async Task<IActionResult> EditSchedule(Guid id, [FromBody] EditDailyPlanScheduleDto dto)
+    {
+        var result = await dailyPlanService.EditScheduleAsync(id, dto);
+        return Ok(result.ToResponseModel());
+    }
+
     /// <summary>Updates a daily plan.</summary>
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateDailyPlanDto dto)

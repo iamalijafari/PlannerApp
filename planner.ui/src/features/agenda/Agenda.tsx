@@ -9,12 +9,14 @@ import { GoalProgressModel } from "@/features/reports/types/goals-progress-repor
 import { getGoalTree } from "@/features/goals/api/goal-tree-api";
 import {
   dailyPlanApi,
+  editDailySchedule,
   weeklyPlanApi,
 } from "@/features/goals/api/plan-level-apis";
 import {
   GoalTreeModel,
   DailyPlanTreeModel,
 } from "@/features/goals/types/goal-tree-model";
+import { MessageKey } from "@/types/message-key";
 import "./agenda.css";
 
 function useWords() {
@@ -106,14 +108,6 @@ type Form = {
   due: string;
   day?: DailyPlanTreeModel;
 };
-function children(tree: GoalTreeModel, form: Form) {
-  const months = tree.yearlyPlans.flatMap((y) => y.monthlyPlans);
-  return form.kind === "week"
-    ? months.find((m) => m.id === form.parent)?.weeklyPlans
-    : months.flatMap((m) => m.weeklyPlans).find((v) => v.id === form.parent)
-        ?.dailyPlans;
-}
-
 function Week({ goal }: { goal: string }) {
   const w = useWords();
   const [tree, setTree] = useState<GoalTreeModel>();
@@ -139,11 +133,7 @@ function Week({ goal }: { goal: string }) {
   const lock = useRef(false);
   const opener = useRef<HTMLElement | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const uncertain = useRef<{
-    ids: Set<string>;
-    title: string;
-    due: string;
-  } | null>(null);
+  const [uncertain, setUncertain] = useState(false);
   const today = todayIso();
   const format = (date: string, options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(w("en-GB", "fa-IR"), options).format(
@@ -173,7 +163,7 @@ function Week({ goal }: { goal: string }) {
   }
   function open(value: Form) {
     opener.current = document.activeElement as HTMLElement;
-    uncertain.current = null;
+    setUncertain(false);
     setForm(value);
     setError(false);
     dialog.current?.showModal();
@@ -237,7 +227,7 @@ function Week({ goal }: { goal: string }) {
       !d.isCompleted && !completed.includes(d.id) && d.dueDate.slice(0, 10) === today,
   );
   function save() {
-    if (!form || !tree || !form.title.trim()) return;
+    if (uncertain || !form || !tree || !form.title.trim()) return;
     void write(async () => {
       const fields = {
         title: form.title.trim(),
@@ -246,45 +236,23 @@ function Week({ goal }: { goal: string }) {
         parentId: form.parent,
       };
       const api = form.kind === "week" ? weeklyPlanApi : dailyPlanApi;
-      let existing = form.day;
-      // Reconcile an uncertain POST against the same parent before another write.
-      if (!existing && uncertain.current) {
-        const fresh = await getGoalTree(goal);
-        if (!fresh.success) throw Error();
-        const previous = uncertain.current;
-        existing = children(fresh.result, form)?.find(
-          (d) =>
-            !previous.ids.has(d.id) &&
-            d.title === previous.title &&
-            d.dueDate.slice(0, 10) === previous.due,
-        );
-      }
-      if (existing) {
-        if (
-          existing.title !== fields.title ||
-          existing.dueDate.slice(0, 10) !== form.due
-        ) {
-          if (
-            !(
-              await api.update({
-                ...fields,
-                id: existing.id,
-                isCompleted: existing.isCompleted,
-              })
-            ).success
-          )
-            throw Error();
-        }
-        if (form.kind === "week") selectWeek(existing.id);
+      if (form.day) {
+        if (!(await editDailySchedule(form.day.id, fields.title, fields.dueDate)).success)
+          throw Error();
       } else {
-        uncertain.current = {
-          ids: new Set(children(tree, form)?.map((d) => d.id)),
-          title: fields.title,
-          due: form.due,
-        };
-        const r = await api.create(fields);
-        if (!r.success) throw Error();
-        if (form.kind === "week") selectWeek((r.result as { id: string }).id);
+        // Only explicit validation rejection proves that no insert was attempted.
+        let result;
+        try {
+          result = await api.create(fields);
+        } catch {
+          setUncertain(true);
+          throw Error();
+        }
+        if (!result.success) {
+          setUncertain(result.messageKey !== MessageKey.Invalid_Input);
+          throw Error();
+        }
+        if (form.kind === "week") selectWeek((result.result as { id: string }).id);
       }
       close();
     });
@@ -470,9 +438,15 @@ function Week({ goal }: { goal: string }) {
                 onChange={(due) => setForm({ ...form, due })}
               />
             </fieldset>
-            {error && <p role="alert">{failure}</p>}
+            {uncertain ? <p role="alert">{w(
+              "The save outcome is unknown. Check the refreshed plan list before starting another entry.",
+              "نتیجهٔ ذخیره مشخص نیست. پیش از ثبت دوباره، فهرست برنامه‌ها را بررسی کنید."
+            )}</p> : error && <p role="alert">{failure}</p>}
+            {uncertain && <button type="button" onClick={() => { close(); setRevision(n => n + 1); }}>
+              {w("Review plans", "بررسی برنامه‌ها")}
+            </button>}
             <button
-              disabled={busy || !form.title.trim()}
+              disabled={uncertain || busy || !form.title.trim()}
               className="ink-button"
             >
               {busy ? w("Saving…", "در حال ثبت…") : w("Save", "ذخیره")}

@@ -1,6 +1,6 @@
 namespace Planner.Domain.Utilities;
 
-internal static class UtcDateTime
+public static class UtcDateTime
 {
     public static DateTime Normalize(DateTime value)
     {
