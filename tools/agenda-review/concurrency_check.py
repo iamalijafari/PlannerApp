@@ -30,6 +30,9 @@ with sync_playwright() as pw:
         expect(a.get_by_role("button", name="Save", exact=True)).to_be_disabled()
         a.get_by_role("button", name="Review plans").click()
         expect(a.locator(".week-list li strong").get_by_text(title, exact=True)).to_have_count(1)
+        a.get_by_role("button", name="Add daily plan").click()
+        expect(a.locator("dialog input")).to_have_value(title+" A" if change else title)
+        a.get_by_role("button", name="Discard draft").click()
         assert writes == before
         assert a.locator(".week-list li strong").get_by_text(title+" A", exact=True).count() == 0
 

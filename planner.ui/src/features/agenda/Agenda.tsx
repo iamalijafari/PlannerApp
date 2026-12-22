@@ -134,6 +134,35 @@ function Week({ goal }: { goal: string }) {
   const opener = useRef<HTMLElement | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [uncertain, setUncertain] = useState(false);
+  const reviewButton = useRef<HTMLButtonElement>(null);
+  const [reviewed, setReviewed] = useState(false);
+  useEffect(() => {
+    if (uncertain && !reviewed) reviewButton.current?.focus();
+  }, [uncertain, reviewed]);
+
+  function draftKey(value: Form) {
+    return `agenda.uncertain.${goal}.${value.kind}.${value.parent}`;
+  }
+  function retainDraft(value: Form, inspected: boolean) {
+    sessionStorage.setItem(draftKey(value), JSON.stringify({form: value, reviewed: inspected}));
+  }
+  async function reviewPlans() {
+    if (!form || busy) return;
+    setBusy(true);
+    setError(false);
+    try {
+      const fresh = await getGoalTree(goal);
+      if (!fresh.success) throw Error();
+      setTree(fresh.result);
+      retainDraft(form, true);
+      close(false);
+    } catch {
+      setError(true);
+      reviewButton.current?.focus();
+    } finally {
+      setBusy(false);
+    }
+  }
   const today = todayIso();
   const format = (date: string, options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(w("en-GB", "fa-IR"), options).format(
@@ -163,12 +192,16 @@ function Week({ goal }: { goal: string }) {
   }
   function open(value: Form) {
     opener.current = document.activeElement as HTMLElement;
-    setUncertain(false);
-    setForm(value);
+    const stored = !value.day && sessionStorage.getItem(draftKey(value));
+    const draft = stored ? JSON.parse(stored) as {form: Form; reviewed: boolean} : null;
+    setUncertain(!!draft);
+    setReviewed(draft?.reviewed ?? false);
+    setForm(draft?.form ?? value);
     setError(false);
     dialog.current?.showModal();
   }
-  function close() {
+  function close(preserve = true) {
+    if (preserve && uncertain && form) retainDraft(form, reviewed);
     dialog.current?.close();
     setForm(undefined);
     setError(false);
@@ -245,16 +278,23 @@ function Week({ goal }: { goal: string }) {
         try {
           result = await api.create(fields);
         } catch {
+          retainDraft(form, false);
+          setReviewed(false);
           setUncertain(true);
           throw Error();
         }
         if (!result.success) {
-          setUncertain(result.messageKey !== MessageKey.Invalid_Input);
+          if (result.messageKey !== MessageKey.Invalid_Input) {
+            retainDraft(form, false);
+            setReviewed(false);
+            setUncertain(true);
+          }
           throw Error();
         }
         if (form.kind === "week") selectWeek((result.result as { id: string }).id);
       }
-      close();
+      if (!form.day) sessionStorage.removeItem(draftKey(form));
+      close(false);
     });
   }
   const failure = w(
@@ -439,10 +479,20 @@ function Week({ goal }: { goal: string }) {
               />
             </fieldset>
             {uncertain ? <p role="alert">{w(
-              "The save outcome is unknown. Check the refreshed plan list before starting another entry.",
-              "نتیجهٔ ذخیره مشخص نیست. پیش از ثبت دوباره، فهرست برنامه‌ها را بررسی کنید."
+              "The save outcome is unknown. Review the plan list, then reopen Add to see your draft.",
+              "نتیجهٔ ذخیره مشخص نیست. برنامه‌ها را بررسی کنید و سپس برای دیدن پیش‌نویس، افزودن را باز کنید."
             )}</p> : error && <p role="alert">{failure}</p>}
-            {uncertain && <button type="button" onClick={() => { close(); setRevision(n => n + 1); }}>
+            {uncertain && error && !busy && <small>{w("Your draft is kept for review.", "پیش‌نویس برای بررسی نگه داشته شده است.")}</small>}
+            {uncertain && reviewed && <div>
+              <p>{w("This is your original draft. Creating a separate entry may duplicate a plan that was already saved.", "این پیش‌نویس اولیه است. ایجاد یک برنامهٔ جداگانه ممکن است برنامه‌ای را که قبلاً ذخیره شده تکرار کند.")}</p>
+              <button type="button" onClick={() => { setUncertain(false); setReviewed(false); setError(false); }}>
+                {w("Prepare separate entry", "آماده‌سازی برنامهٔ جداگانه")}
+              </button>
+              <button type="button" onClick={() => { sessionStorage.removeItem(draftKey(form)); close(false); }}>
+                {w("Discard draft", "کنار گذاشتن پیش‌نویس")}
+              </button>
+            </div>}
+            {uncertain && <button ref={reviewButton} type="button" aria-disabled={busy} onClick={reviewPlans}>
               {w("Review plans", "بررسی برنامه‌ها")}
             </button>}
             <button
@@ -451,7 +501,7 @@ function Week({ goal }: { goal: string }) {
             >
               {busy ? w("Saving…", "در حال ثبت…") : w("Save", "ذخیره")}
             </button>{" "}
-            <button type="button" disabled={busy} onClick={close}>
+            <button type="button" disabled={busy} onClick={() => close()}>
               {w("Cancel", "انصراف")}
             </button>
           </form>
