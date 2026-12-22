@@ -103,9 +103,10 @@ public class DailyPlanService : IDailyPlanService
         ServiceResult<bool> result = new();
         try
         {
-            if (id == Guid.Empty || string.IsNullOrWhiteSpace(dto?.Title) || dto.Title.Length > 200)
+            if (id == Guid.Empty || dto is null || string.IsNullOrWhiteSpace(dto.Title) || dto.Title.Length > 200 ||
+                dto.DueDate is null || dto.DueDate <= DateTime.MinValue || dto.DueDate == DateTime.MinValue)
                 result.SetError(MessageKey.Invalid_Input);
-            else if (await dailyPlanRepository.EditScheduleAsync(id, dto.Title, dto.DueDate))
+            else if (await dailyPlanRepository.EditScheduleAsync(id, dto.Title!, dto.DueDate.Value))
                 result.SetResult(true);
             else
                 result.SetError(MessageKey.DailyPlan_NotFound);

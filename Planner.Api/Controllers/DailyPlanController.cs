@@ -50,6 +50,11 @@ public class DailyPlanController : ControllerBase
     [HttpPatch("{id}/schedule")]
     public async Task<IActionResult> EditSchedule(Guid id, [FromBody] EditDailyPlanScheduleDto dto)
     {
+        if (!ModelState.IsValid || dto is null || dto.DueDate is null)
+        {
+            return BadRequest();
+        }
+
         var result = await dailyPlanService.EditScheduleAsync(id, dto);
         return Ok(result.ToResponseModel());
     }
