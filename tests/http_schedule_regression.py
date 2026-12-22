@@ -9,9 +9,13 @@ def request(method, path, body=None):
         headers={"Content-Type":"application/json"} if data else {})
     try:
         with urllib.request.urlopen(req, timeout=10) as r:
-            return r.status, json.loads(r.read())
+            raw = r.read()
+            return r.status, json.loads(raw or b"{}")
     except urllib.error.HTTPError as e:
-        return e.code, json.loads(e.read() or b"{}")
+        raw = e.read()
+        try: value = json.loads(raw or b"{}")
+        except ValueError: value = {}
+        return e.code, value
 
 def post(path, parent_key, parent_id, title):
     code, value = request("POST", path, {parent_key: parent_id, "title": title,
@@ -21,7 +25,8 @@ def post(path, parent_key, parent_id, title):
 
 for _ in range(30):
     try:
-        if request("GET", "/health")[0] == 200: break
+        req = urllib.request.urlopen(BASE + "/health", timeout=5)
+        if req.status == 200: break
     except Exception: pass
     time.sleep(2)
 else:
@@ -39,22 +44,27 @@ daily = post("/api/dailyplan", "weeklyPlanId", week, "CI day")
 code, original = request("GET", f"/api/dailyplan/{daily}")
 assert code == 200 and original.get("success"), (code, original)
 before = original["result"]
-for payload, expected_status in [({"title":"CI day"}, 200),
-    ({"title":"CI day","dueDate":None}, 200),
-    ({"title":"CI day","dueDate":"0001-01-01T00:00:00Z"}, 200),
-    ({"title":"CI day","dueDate":"not-a-date"}, 400)]:
-    code, _ = request("PATCH", f"/api/dailyplan/{daily}/schedule", payload)
+for payload, expected_status in [
+    ({"title":"must not change"}, 200),
+    ({"title":"must not change","dueDate":None}, 200),
+    ({"title":"must not change","dueDate":"0001-01-01T00:00:00Z"}, 200),
+    ({"title":"must not change","dueDate":"not-a-date"}, 400)]:
+    code, result = request("PATCH", f"/api/dailyplan/{daily}/schedule", payload)
     assert code == expected_status, (payload, code)
+    if code == 200:
+        assert result.get("success") is False and result.get("messageKey") == 38, result
     code, current = request("GET", f"/api/dailyplan/{daily}")
-    assert code == 200 and current["result"]["title"] == before["title"]
-    assert current["result"]["dueDate"] == before["dueDate"]
-    assert current["result"]["isCompleted"] == before["isCompleted"]
+    assert code == 200
+    assert all(current["result"][key] == before[key]
+               for key in ("title", "description", "dueDate", "isCompleted"))
 code, updated = request("PATCH", f"/api/dailyplan/{daily}/schedule",
     {"title":"CI renamed day","dueDate":"2035-02-03T00:00:00Z"})
 assert code == 200 and updated.get("success"), (code, updated)
+code, final = request("GET", f"/api/dailyplan/{daily}")
+assert code == 200 and final["result"]["title"] == "CI renamed day"
+assert final["result"]["dueDate"].startswith("2035-02-03"), final
 code, completed = request("PUT", f"/api/dailyplan/{daily}/complete")
 assert code == 200 and completed.get("success"), (code, completed)
 code, final = request("GET", f"/api/dailyplan/{daily}")
-assert code == 200 and final["result"]["title"] == "CI renamed day"
-assert final["result"]["isCompleted"] is True
+assert code == 200 and final["result"]["isCompleted"] is True
 print("PASS HTTP schedule validation, no-write rejection, valid persistence, and bodyless completion")
