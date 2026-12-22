@@ -25,10 +25,7 @@ body {
   min-height: 100vh;
   margin: 0;
   overflow-x: hidden;
-  background:
-    radial-gradient(circle at 86% 2%, rgba(44, 111, 195, 0.2), transparent 30rem),
-    radial-gradient(circle at 12% 96%, rgba(44, 213, 179, 0.08), transparent 28rem),
-    var(--background);
+  background: var(--background);
   color: var(--foreground);
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
@@ -59,7 +56,7 @@ button:disabled {
   height: 100vh;
   flex-direction: column;
   border-inline-end: 1px solid var(--border);
-  background: rgba(5, 17, 38, 0.82);
+  background: var(--surface);
   padding: 1.5rem 1rem;
   backdrop-filter: blur(22px);
 }
@@ -100,10 +97,10 @@ button:disabled {
   height: 2.25rem;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid rgba(98, 230, 195, 0.36);
+  border: 1px solid #e7eddf;
   border-radius: 50%;
-  background: rgba(98, 230, 195, 0.08);
-  box-shadow: 0 0 1.25rem rgba(98, 230, 195, 0.16);
+  background: #e7eddf;
+  box-shadow: 0 0 1.25rem #e7eddf;
 }
 
 .brand-orbit::before {
@@ -151,8 +148,8 @@ button:disabled {
 }
 
 .nav-link-active {
-  border-color: rgba(98, 230, 195, 0.2);
-  background: linear-gradient(90deg, rgba(98, 230, 195, 0.15), rgba(66, 200, 245, 0.06));
+  border-color: #e7eddf;
+  background: linear-gradient(90deg, #e7eddf, #eadfc8);
   color: var(--mint);
   box-shadow: inset 3px 0 0 var(--mint);
 }
@@ -189,7 +186,7 @@ button:disabled {
 .language-selector select {
   width: 100%;
   border-color: var(--border);
-  background: rgba(16, 39, 70, 0.72);
+  background: var(--surface);
 }
 
 .app-stage {
@@ -210,7 +207,7 @@ button:disabled {
 
 label,
 legend {
-  @apply block text-sm font-medium text-zinc-600 dark:text-zinc-400;
+  @apply block text-sm font-medium text-zinc-600 ;
 }
 
 input,
@@ -224,7 +221,7 @@ input[type="date"],
 input[type="number"],
 textarea,
 .tree-form input {
-  @apply rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 shadow-sm transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100;
+  @apply rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 shadow-sm transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30 focus:outline-none   ;
 }
 
 textarea {
@@ -234,14 +231,14 @@ textarea {
 .card {
   @apply rounded-2xl border p-5 shadow-sm sm:p-7;
   border-color: var(--border);
-  background: rgba(10, 27, 54, 0.88);
+  background: var(--surface);
   box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.16);
 }
 
 .goal-card {
   @apply flex flex-col gap-4 rounded-2xl border p-5 shadow-sm sm:flex-row sm:items-start;
   border-color: var(--border);
-  background: rgba(10, 27, 54, 0.88);
+  background: var(--surface);
 }
 
 .actions,
@@ -261,7 +258,8 @@ textarea {
 
 .btn {
   @apply text-slate-950 shadow-sm;
-  background: linear-gradient(135deg, var(--mint), var(--cyan));
+  background: #203d31;
+  color: #fffaf2;
 }
 
 .btn:hover {
@@ -269,23 +267,24 @@ textarea {
 }
 
 .muted-btn {
-  @apply border text-slate-200;
+  @apply border;
+  color: var(--foreground);
   border-color: var(--border);
-  background: rgba(16, 39, 70, 0.8);
+  background: var(--surface);
 }
 
 .muted-btn:hover {
-  border-color: rgba(98, 230, 195, 0.35);
-  background: rgba(24, 54, 91, 0.9);
+  border-color: #e7eddf;
+  background: var(--surface);
 }
 
 .danger-btn {
-  @apply border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300;
+  @apply border border-red-200 bg-red-50 text-red-700 hover:bg-red-100   ;
 }
 
 .empty-state,
 .status-message {
-  @apply rounded-xl border border-dashed border-zinc-300 px-5 py-8 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400;
+  @apply rounded-xl border border-dashed border-zinc-300 px-5 py-8 text-center text-sm text-zinc-500  ;
 }
 
 .goal-tree,
@@ -300,17 +299,17 @@ textarea {
 .tree-node-content {
   @apply flex flex-col gap-4 rounded-xl border p-4 sm:flex-row sm:items-start;
   border-color: var(--border);
-  background: rgba(5, 19, 42, 0.72);
+  background: var(--surface);
 }
 
 .tree-children {
-  @apply ms-4 border-s border-zinc-300 ps-4 sm:ms-7 sm:ps-6 dark:border-zinc-700;
+  @apply ms-4 border-s border-zinc-300 ps-4 sm:ms-7 sm:ps-6 ;
 }
 
 .tree-form {
   @apply grid max-w-xl gap-3 rounded-xl border p-4;
-  border-color: rgba(66, 200, 245, 0.28);
-  background: rgba(16, 66, 104, 0.22);
+  border-color: #eadfc8;
+  background: var(--surface);
 }
 
 .level-badge {
@@ -318,19 +317,19 @@ textarea {
 }
 
 .level-yearly {
-  @apply bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300;
+  @apply bg-violet-100 text-violet-700  ;
 }
 
 .level-monthly {
-  @apply bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300;
+  @apply bg-sky-100 text-sky-700  ;
 }
 
 .level-weekly {
-  @apply bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300;
+  @apply bg-emerald-100 text-emerald-700  ;
 }
 
 .level-daily {
-  @apply bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300;
+  @apply bg-amber-100 text-amber-700  ;
 }
 
 .dashboard-container {
@@ -378,11 +377,11 @@ textarea {
   flex: 0 0 auto;
   align-items: center;
   gap: 0.55rem;
-  border: 1px solid rgba(98, 230, 195, 0.5);
+  border: 1px solid #e7eddf;
   border-radius: 0.8rem;
-  background: linear-gradient(135deg, rgba(98, 230, 195, 0.18), rgba(66, 200, 245, 0.14));
+  background: linear-gradient(135deg, #e7eddf, #eadfc8);
   padding: 0.75rem 1rem;
-  color: #b8fff0;
+  color: var(--foreground);
   font-size: 0.83rem;
   font-weight: 700;
   text-decoration: none;
@@ -393,7 +392,7 @@ textarea {
 .hero-action:hover {
   transform: translateY(-1px);
   border-color: var(--mint);
-  background: linear-gradient(135deg, rgba(98, 230, 195, 0.25), rgba(66, 200, 245, 0.2));
+  background: linear-gradient(135deg, #e7eddf, #eadfc8);
 }
 
 .summary-grid,
@@ -408,7 +407,7 @@ textarea {
   min-height: 7.2rem;
   border: 1px solid var(--border);
   border-radius: 1rem;
-  background: linear-gradient(145deg, rgba(18, 45, 79, 0.84), rgba(8, 27, 55, 0.9));
+  background: var(--surface);
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.035), 0 1.2rem 3rem rgba(0, 0, 0, 0.13);
 }
 
@@ -455,28 +454,28 @@ textarea {
 }
 
 .summary-icon-total {
-  background: rgba(66, 200, 245, 0.12);
+  background: #eadfc8;
   color: var(--cyan);
 }
 
 .summary-icon-active {
-  background: rgba(91, 157, 249, 0.13);
+  background: #e7eddf;
   color: var(--blue);
 }
 
 .summary-icon-completed {
-  background: rgba(98, 230, 195, 0.12);
+  background: #e7eddf;
   color: var(--mint);
 }
 
 .summary-icon-overdue {
   background: rgba(251, 113, 133, 0.12);
-  color: #fb7185;
+  color: #a03535;
 }
 
 .dashboard-loading > div {
   animation: pulse 1.5s ease-in-out infinite;
-  background: rgba(22, 48, 81, 0.56);
+  background: var(--surface);
 }
 
 .dashboard-loading > div:nth-child(2) {
@@ -505,10 +504,10 @@ textarea {
   gap: 2rem;
   overflow: hidden;
   margin-top: 1rem;
-  border: 1px solid rgba(98, 230, 195, 0.2);
+  border: 1px solid #e7eddf;
   border-radius: 1.15rem;
   background:
-    linear-gradient(110deg, rgba(17, 54, 84, 0.92), rgba(9, 27, 55, 0.92)),
+    #e8eddf,
     var(--surface);
   padding: clamp(1.2rem, 3vw, 2rem);
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.04);
@@ -520,7 +519,7 @@ textarea {
   height: 15rem;
   inset-inline-end: -5rem;
   border-radius: 50%;
-  background: rgba(66, 200, 245, 0.08);
+  background: #eadfc8;
   filter: blur(0.5rem);
   content: "";
 }
@@ -535,7 +534,7 @@ textarea {
   place-items: center;
   border-radius: 50%;
   background: conic-gradient(var(--mint) var(--progress), rgba(111, 161, 215, 0.16) 0);
-  box-shadow: 0 0 2.5rem rgba(98, 230, 195, 0.12);
+  box-shadow: 0 0 2.5rem #e7eddf;
 }
 
 .progress-ring::before {
@@ -544,7 +543,7 @@ textarea {
   height: 6.65rem;
   border: 1px solid var(--border);
   border-radius: 50%;
-  background: #0b203c;
+  background: var(--surface);
   content: "";
 }
 
@@ -668,7 +667,7 @@ textarea {
   border: 1px solid var(--border);
   border-radius: 0.7rem;
   outline: none;
-  background: rgba(11, 31, 59, 0.85);
+  background: var(--surface);
   color: var(--foreground);
   font-size: 0.78rem;
 }
@@ -690,7 +689,7 @@ textarea {
 .search-control input:focus,
 .report-controls select:focus {
   border-color: var(--cyan);
-  box-shadow: 0 0 0 3px rgba(66, 200, 245, 0.11);
+  box-shadow: 0 0 0 3px #eadfc8;
 }
 
 .search-control input::placeholder {
@@ -710,7 +709,7 @@ textarea {
   flex-direction: column;
   border: 1px solid var(--border);
   border-radius: 1rem;
-  background: linear-gradient(145deg, rgba(15, 40, 72, 0.88), rgba(7, 24, 50, 0.94));
+  background: var(--surface);
   padding: 1.2rem;
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.035), 0 1.25rem 3rem rgba(0, 0, 0, 0.12);
   transition: 180ms ease;
@@ -718,7 +717,7 @@ textarea {
 
 .goal-progress-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(98, 230, 195, 0.28);
+  border-color: #e7eddf;
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.04), 0 1.5rem 3.5rem rgba(0, 0, 0, 0.18);
 }
 
@@ -751,7 +750,7 @@ textarea {
 }
 
 .status-planned {
-  color: #aebed3;
+  color: var(--muted);
 }
 
 .status-in-progress {
@@ -763,7 +762,7 @@ textarea {
 }
 
 .status-overdue {
-  color: #fb7185;
+  color: #a03535;
 }
 
 .goal-due-date {
@@ -822,7 +821,7 @@ textarea {
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, var(--blue), var(--mint));
-  box-shadow: 0 0 0.9rem rgba(98, 230, 195, 0.4);
+  box-shadow: 0 0 0.9rem #e7eddf;
 }
 
 .goal-progress-details p {
@@ -865,7 +864,7 @@ textarea {
   gap: 1rem;
   border: 1px dashed var(--border);
   border-radius: 1rem;
-  background: rgba(10, 28, 55, 0.5);
+  background: var(--surface);
   padding: 2rem;
   text-align: center;
 }
@@ -904,7 +903,7 @@ textarea {
     justify-content: space-between;
     gap: 0.7rem;
     border-bottom: 1px solid var(--border);
-    background: rgba(5, 17, 38, 0.88);
+    background: var(--surface);
     padding: 0.65rem 1rem;
     backdrop-filter: blur(20px);
   }
@@ -925,8 +924,8 @@ textarea {
   }
 
   .mobile-nav-link-active {
-    border-color: rgba(98, 230, 195, 0.25);
-    background: rgba(98, 230, 195, 0.1);
+    border-color: #e7eddf;
+    background: #e7eddf;
     color: var(--mint);
   }
 
@@ -1038,16 +1037,25 @@ textarea {
 }
 
 
-/* Unified stationery theme for dashboard, goals, forms, dialogs, and navigation. */
-.app-sidebar, .mobile-header { background: rgba(255,250,242,.94); box-shadow: 0 1rem 3rem rgba(65,61,48,.08); }
-.card, .goal-card, .goal-progress-card, .tree-node-content, .summary-card, .progress-overview, .report-empty, .tree-form, dialog { border-color: rgba(54,73,51,.18); background: var(--surface); color: var(--foreground); box-shadow: 0 1rem 2.5rem rgba(65,61,48,.08); }
-.tree-node-content { background: #fffdf8; }
-.btn { background: var(--mint); color: #fffaf2; }
-.muted-btn { background: #f1e8d9; color: var(--foreground); border-color: var(--border); }
-.hero-action, .nav-link-active { color: #6f3c25; background: #f2d9c8; border-color: #d99a78; }
-input[type="text"], input[type="date"], input[type="number"], textarea, .tree-form input, .search-control input, .report-controls select, .language-selector select { background: #fffdf8; color: var(--foreground); border-color: rgba(54,73,51,.28); }
-.progress-overview { background: #e9eee4; }
-.progress-ring::before { background: var(--surface); }
-.goal-progress-card:hover { border-color: #b85c38; }
-a { color: #52715a; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #b85c38; outline-offset: 3px; }
+
+/* Shared page hierarchy and interaction states. */
+.app-container > header, .dashboard-hero { border-bottom: 2px solid #304638; padding-bottom: 1.5rem; }
+.app-container h1, .dashboard-hero h1 { font-family: Georgia, serif; font-weight: 500; letter-spacing: -.035em; }
+.card, .goal-card, .tree-node-content, .goal-progress-card { border-radius: .5rem; box-shadow: none; }
+.goal-card, .goal-progress-card { border-inline-start: 4px solid #52715a; }
+.tree-form { background: #eeeadd; }
+.btn, .muted-btn, .danger-btn, .hero-action, .goal-card-actions a { min-height: 44px; }
+.muted-btn:hover { background: #e5ddcb; color: #243126; }
+.hero-action:hover { background: #e7eddf; color: #243126; }
+.status-planned, .status-in-progress { color: #455e48; }
+.status-completed { color: #345d3c; }
+.summary-icon { background: #e7eddf; color: #345d3c; }
+.dashboard-loading > div { background: #e4e6da; }
+input, textarea, select { max-width: 100%; min-height: 44px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #9b472c; outline-offset: 3px; }
+.tree-node-content > div { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 460px) {
+  .tree-children { margin-inline-start: .5rem; padding-inline-start: .5rem; }
+  .tree-actions { width: 100%; }
+  .tree-form { min-width: 0; }
+}
