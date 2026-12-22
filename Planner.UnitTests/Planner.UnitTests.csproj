@@ -23,5 +23,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Planner.Application\Planner.Application.csproj" />
+    <ProjectReference Include="..\Planner.Api\Planner.Api.csproj" />
   </ItemGroup>
 </Project>
