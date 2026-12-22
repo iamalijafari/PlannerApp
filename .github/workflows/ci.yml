@@ -95,3 +95,9 @@ jobs:
 
       - name: Build Docker Compose services
         run: docker compose build
+
+      - name: HTTP schedule regression
+        run: |
+          trap 'docker compose down -v' EXIT
+          docker compose up -d postgres api
+          python3 tests/http_schedule_regression.py
